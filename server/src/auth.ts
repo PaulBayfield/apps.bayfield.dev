@@ -9,6 +9,7 @@ import { Hono, type Context, type Next } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { DEV_LOGIN_USER, PUBLIC_URL, REAUTH_MINUTES, SECURE_COOKIES, SESSION_MAX_DAYS, authentik, oidc } from "./config.ts";
 import { preferredDays, sessionExpiry } from "./sessions.ts";
+import { signedOutAt } from "./signouts.ts";
 import { randomToken, seal, unseal } from "./crypto.ts";
 import { canAdmin, findUser, getUser, type AkUser } from "./authentik.ts";
 import { HttpError, rateLimit } from "./http.ts";
@@ -64,7 +65,8 @@ function endSession(c: Context) {
 export async function loadUser(c: Context<AppEnv>, next: Next) {
   const s = unseal<SessionData>(getCookie(c, SESSION));
   let user: AkUser | null = null;
-  if (s && s.exp > Date.now()) {
+  // Refused too: opened before an admin signed this person out, or older than a session may get.
+  if (s && s.exp > Date.now() && startOf(s) > signedOutAt(s.pk) && startOf(s) + SESSION_MAX_DAYS * DAY > Date.now()) {
     user = await getUser(s.pk);
     if (!user?.isActive) {
       user = null;

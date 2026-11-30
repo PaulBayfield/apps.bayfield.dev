@@ -9,6 +9,7 @@ import { authentik } from "./config.ts";
 import { type AppEnv } from "./auth.ts";
 import { allGroups, appsFor, bindingsOf, call, canAdmin, devicesFor, groupReach, iconUrl, toUser, type AkDevice, type AkUser, type RawBinding, type RawUser } from "./authentik.ts";
 import { HttpError, isTimeZone, rateLimit } from "./http.ts";
+import { signOutEverywhere } from "./signouts.ts";
 
 const CACHE_MS = 2 * 60_000;
 /** At most this many events of each kind are read per range (Authentik pages of 500). */
@@ -633,6 +634,14 @@ admin.get("/overview", async (c) => {
 admin.get("/users", async (c) => {
   const { days, fresh } = params(c);
   return c.json(await userRows(days, fresh));
+});
+
+/** Signs someone out of every device here. Their Authentik session, if any, is Authentik's. */
+admin.post("/users/:pk/sign-out", (c) => {
+  const pk = Number(c.req.param("pk"));
+  if (!Number.isInteger(pk) || pk <= 0) throw new HttpError(404, "Not found");
+  signOutEverywhere(pk);
+  return c.json({ ok: true });
 });
 
 admin.get("/users/:pk", async (c) => {

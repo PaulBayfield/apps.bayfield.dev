@@ -8,4 +8,9 @@ services:
     volumes:
       # The public apps: edit config/apps.json, no restart needed.
       - ./config:/app/config:ro
+      # When admins signed someone out of every device.
+      - apps-data:/app/data
     restart: unless-stopped
+
+volumes:
+  apps-data:

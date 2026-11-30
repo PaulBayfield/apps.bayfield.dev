@@ -2,12 +2,12 @@
 // they can open, and their latest events.
 
 import type { ReactNode } from "react";
-import type { AdminUserDetail, MfaDevice } from "../../lib/api";
+import { api, type AdminUserDetail, type MfaDevice } from "../../lib/api";
 import { useApp } from "../../lib/app";
 import { useApi } from "../../lib/hooks";
 import { useSettings } from "../../lib/settings";
 import { AppIcon } from "../AppIcon";
-import { Avatar, CopyButton } from "../common";
+import { Avatar, CopyButton, useToast } from "../common";
 import { ChevronLeft, ExternalLink, Fingerprint, Key, Smartphone, X } from "../icons";
 import { DayBars, EventRow, Warnings, usePeriod } from "./shared";
 import { AppAccessDetails } from "./AccessPage";
@@ -50,7 +50,8 @@ export function AdminPanel() {
 
 function UserDetails({ pk }: { pk: number }) {
   const { t, f } = useSettings();
-  const { server } = useApp();
+  const { server, me } = useApp();
+  const toast = useToast();
   const { days, params } = usePeriod();
   const { data, error } = useApi<AdminUserDetail>(`/admin/users/${pk}?${params}`);
 
@@ -89,6 +90,25 @@ function UserDetails({ pk }: { pk: number }) {
           </div>
         )}
       </section>
+
+      {u.username !== me?.username && (
+        <section className="panel-section">
+          <button
+            className="text-button"
+            onClick={async () => {
+              try {
+                await api(`/admin/users/${u.pk}/sign-out`, { method: "POST" });
+                toast(t("saved"));
+              } catch (e) {
+                toast((e as Error).message, "error");
+              }
+            }}
+          >
+            {t("signOutEverywhere")}
+          </button>
+          <p className="small muted">{t("signOutEverywhereHint", { name: server?.oidc?.name ?? "Authentik" })}</p>
+        </section>
+      )}
 
       <Warnings warnings={data.warnings} truncated={data.truncated} />
 
