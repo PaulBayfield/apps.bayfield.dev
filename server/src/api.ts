@@ -1,8 +1,9 @@
 // The hub's API. The app list and server info are public; the account routes need a session.
 
 import { Hono } from "hono";
-import { APP_VERSION, DEV_LOGIN_USER, PASSWORD_MIN_LENGTH, UPDATE_CHECK, authentik, oidc } from "./config.ts";
-import { authorizeUrl, recentUntil, requireUser, type AppEnv } from "./auth.ts";
+import { APP_VERSION, DEV_LOGIN_USER, PASSWORD_MIN_LENGTH, SESSION_MAX_DAYS, UPDATE_CHECK, authentik, oidc } from "./config.ts";
+import { authorizeUrl, recentUntil, requireUser, saveSession, type AppEnv } from "./auth.ts";
+import { DEFAULT_DAYS, DURATIONS, isDuration, rememberDays } from "./sessions.ts";
 import { appAccess, deleteDevice, devAddDevice, devicesFor, forget, setPassword } from "./authentik.ts";
 import { catalog } from "./catalog.ts";
 import { HttpError, bad, body, rateLimit } from "./http.ts";
@@ -69,6 +70,17 @@ api.post("/account/password", requireUser, async (c) => {
 // --- Two-factor authentication ---
 
 /** The user's authenticators. "enabled": at least one authenticator app or passkey. */
+/** How long this device stays signed in without activity. */
+api.get("/account/session-duration", requireUser, (c) => c.json({ days: c.get("session")!.days ?? DEFAULT_DAYS, choices: DURATIONS, maxDays: SESSION_MAX_DAYS }));
+
+api.patch("/account/session-duration", requireUser, async (c) => {
+  const { days } = await body(c);
+  if (!isDuration(days)) throw bad("Pick one of the offered durations");
+  saveSession(c, { ...c.get("session")!, days });
+  rememberDays(c, days);
+  return c.json({ ok: true });
+});
+
 api.get("/account/mfa", requireUser, async (c) => {
   const devices = await devicesFor(c.get("user")!.pk);
   return c.json({ devices, enabled: devices.some((d) => d.kind !== "other") });

@@ -50,8 +50,18 @@ export const SESSION_SECRET = (() => {
   return s;
 })();
 
-/** How long a sign-in lasts. */
-export const SESSION_DAYS = Number(process.env.SESSION_DAYS ?? 30);
+const days = (name: string, fallback: number) => {
+  const v = Number(process.env[name] || fallback);
+  if (!Number.isFinite(v) || v <= 0) throw new Error(`${name} must be a number of days (see server/.env.example)`);
+  return v;
+};
+/** A device that hasn't picked its own duration stays signed in this long without activity. */
+export const SESSION_IDLE_DAYS = days("SESSION_DAYS", 30);
+/** However active, a session ends this long after its sign-in. */
+export const SESSION_MAX_DAYS = days("SESSION_MAX_DAYS", 90);
+
+/** Where the server keeps its few facts (when an admin signed someone out); a volume in Docker. */
+export const DATA_DIR = process.env.DATA_DIR ?? resolve(import.meta.dirname, "../../data");
 
 /** Changing the password needs a sign-in at most this recent (minutes); older ones confirm first. */
 export const REAUTH_MINUTES = Number(process.env.REAUTH_MINUTES ?? 10);

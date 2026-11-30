@@ -7,7 +7,8 @@
 import { createHash } from "node:crypto";
 import { Hono, type Context, type Next } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { DEV_LOGIN_USER, PUBLIC_URL, REAUTH_MINUTES, SECURE_COOKIES, SESSION_DAYS, authentik, oidc } from "./config.ts";
+import { DEV_LOGIN_USER, PUBLIC_URL, REAUTH_MINUTES, SECURE_COOKIES, SESSION_MAX_DAYS, authentik, oidc } from "./config.ts";
+import { preferredDays, sessionExpiry } from "./sessions.ts";
 import { randomToken, seal, unseal } from "./crypto.ts";
 import { canAdmin, findUser, getUser, type AkUser } from "./authentik.ts";
 import { HttpError, rateLimit } from "./http.ts";
@@ -17,6 +18,11 @@ interface SessionData {
   /** When the user last signed in at Authentik (ms): a recent one is needed to change the password. */
   authAt: number;
   exp: number;
+  /** When this session was opened, and last renewed (ms); missing in cookies from before 0.8. */
+  startedAt?: number;
+  renewedAt?: number;
+  /** Days without activity before it ends, as this device picked. */
+  days?: number;
 }
 
 interface OidcState {
@@ -38,9 +44,17 @@ const DAY = 24 * 60 * 60_000;
 const cookieOptions = { httpOnly: true, secure: SECURE_COOKIES, sameSite: "Lax" as const, path: "/" };
 
 function startSession(c: Context, pk: number, authAt: number) {
-  const data: SessionData = { pk, authAt, exp: Date.now() + SESSION_DAYS * DAY };
-  setCookie(c, SESSION, seal(data), { ...cookieOptions, maxAge: SESSION_DAYS * 24 * 60 * 60 });
+  saveSession(c, { pk, authAt, exp: 0, startedAt: Date.now(), days: preferredDays(c) });
 }
+
+/** (Re)seals the cookie, sliding its end. Changing `days` is how a device picks its duration. */
+export function saveSession(c: Context, s: SessionData) {
+  const days = s.days ?? preferredDays(c);
+  const data: SessionData = { ...s, days, renewedAt: Date.now(), exp: sessionExpiry(startOf(s), days).getTime() };
+  setCookie(c, SESSION, seal(data), { ...cookieOptions, maxAge: SESSION_MAX_DAYS * 24 * 60 * 60 });
+}
+
+const startOf = (s: SessionData) => s.startedAt ?? s.authAt;
 
 function endSession(c: Context) {
   deleteCookie(c, SESSION, { path: "/", secure: SECURE_COOKIES });
@@ -55,7 +69,7 @@ export async function loadUser(c: Context<AppEnv>, next: Next) {
     if (!user?.isActive) {
       user = null;
       endSession(c);
-    }
+    } else if (Date.now() - (s.renewedAt ?? 0) > 60 * 60_000 && !/^\/api\/auth\/(logout|oidc)/.test(c.req.path)) saveSession(c, s);
   } else if (s) endSession(c);
   c.set("user", user);
   c.set("session", user ? s : null);

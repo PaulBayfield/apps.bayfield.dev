@@ -9,6 +9,7 @@ import { useSettings } from "../../lib/settings";
 import { Avatar, Dialog, useToast } from "../common";
 import { Eye, EyeOff, Fingerprint, Key, Lock, Plus, Shield, ShieldCheck, Smartphone } from "../icons";
 import { PageHeader, Row } from "./common";
+import { SessionDuration } from "./SessionDuration";
 
 // --- Account ---
 
@@ -237,6 +238,7 @@ export function SecurityPage() {
   return (
     <>
       <PageHeader title={t("twoFactor")} hint={t("twoFactorHint", { name: provider })} />
+      <SessionDuration />
       {needReauth && !recent && <ReauthNotice hint={t("reauthRemoveHint", { name: provider })} page="security" />}
       {!status.data ? (
         status.error ? <p className="error-text">{status.error}</p> : <div className="skeleton" style={{ height: 180 }} />
