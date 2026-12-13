@@ -7,7 +7,7 @@
 import { Hono, type Context, type Next } from "hono";
 import { authentik } from "./config.ts";
 import { type AppEnv } from "./auth.ts";
-import { allGroups, appsFor, bindingsOf, call, canAdmin, devicesFor, groupReach, iconUrl, toUser, type AkDevice, type AkUser, type RawBinding, type RawUser } from "./authentik.ts";
+import { accessibleApps, allGroups, appsFor, bindingsOf, call, canAdmin, devicesFor, groupReach, iconUrl, toUser, type AkDevice, type AkUser, type RawBinding, type RawUser } from "./authentik.ts";
 import { HttpError, isTimeZone, rateLimit } from "./http.ts";
 import { signOutEverywhere } from "./signouts.ts";
 
@@ -502,14 +502,7 @@ async function everyApp(): Promise<RawAppFull[]> {
 async function slugsFor(pk: number, fresh: boolean): Promise<Set<string>> {
   const hit = slugCache.get(pk);
   if (!fresh && hit && hit.until > Date.now()) return hit.slugs;
-  const slugs = new Set<string>();
-  // Filtered by policy after paginating, so pages can come back short: follow `next`.
-  for (let page = 1; page && page <= 50; ) {
-    const q = new URLSearchParams({ for_user: String(pk), page_size: "200", page: String(page) });
-    const res = await call<{ pagination: { next: number }; results: { slug: string }[] }>(`/core/applications/?${q}`);
-    for (const a of res.results) slugs.add(a.slug);
-    page = res.pagination?.next ?? 0;
-  }
+  const slugs = new Set((await accessibleApps<{ slug: string }>(pk)).map((a) => a.slug));
   slugCache.set(pk, { slugs, until: Date.now() + CACHE_MS });
   return slugs;
 }

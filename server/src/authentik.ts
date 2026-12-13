@@ -171,6 +171,34 @@ interface RawApp {
   policy_engine_mode?: string;
 }
 
+// Since Authentik 2026.11 the policy-filtered list is `@accessible`: the plain list ignores
+// `for_user` and returns every application the service account may view. Older versions answer
+// `@accessible` with 404 (it reads as an app slug) and filter the plain list instead.
+const ACCESSIBLE = "/core/applications/@accessible/";
+const LEGACY = "/core/applications/";
+let accessiblePath = ACCESSIBLE;
+
+/** Every application `pk` may open, as Authentik's policy engine decides (one request per page). */
+export async function accessibleApps<T extends { slug: string }>(pk: number, query: Record<string, string> = {}): Promise<T[]> {
+  const out: T[] = [];
+  let path = accessiblePath;
+  // Older versions filter each page by policy after paginating, so pages can come back short: follow `next`.
+  for (let page = 1; page && page <= 50; ) {
+    const q = new URLSearchParams({ ...query, for_user: String(pk), ordering: "name", page_size: "200", page: String(page) });
+    let res: { pagination: { next: number }; results: T[] };
+    try {
+      res = await call(`${path}?${q}`);
+    } catch (e) {
+      if (!(e instanceof HttpError && e.status === 404 && path === ACCESSIBLE && page === 1)) throw e;
+      path = accessiblePath = LEGACY;
+      continue;
+    }
+    out.push(...res.results);
+    page = res.pagination?.next ?? 0;
+  }
+  return out;
+}
+
 /** The applications `pk` may open, as Authentik's library shows them (those with a launch URL). */
 export async function appsFor(pk: number, fresh = false): Promise<AkApp[]> {
   const hit = apps.get(pk);
@@ -178,28 +206,22 @@ export async function appsFor(pk: number, fresh = false): Promise<AkApp[]> {
   if (!authentik) return DEV_APPS;
 
   const out: AkApp[] = [];
-  // Authentik filters each page by policy after paginating, so pages can come back short: follow `next`.
-  for (let page = 1; page && page <= 50; ) {
-    const q = new URLSearchParams({ for_user: String(pk), only_with_launch_url: "true", ordering: "name", page_size: "100", page: String(page) });
-    const res = await call<{ pagination: { next: number }; results: RawApp[] }>(`/core/applications/?${q}`);
-    for (const a of res.results) {
-      const url = a.launch_url || a.meta_launch_url;
-      if (!url || !/^https?:\/\//.test(url)) continue;
-      out.push({
-        id: a.slug,
-        pk: String(a.pk),
-        mode: a.policy_engine_mode === "all" ? "all" : "any",
-        slug: a.slug,
-        name: a.name,
-        url,
-        description: a.meta_description ?? "",
-        publisher: a.meta_publisher ?? "",
-        icon: iconUrl(a.meta_icon_url ?? a.meta_icon),
-        group: a.group ?? "",
-        newTab: !!a.open_in_new_tab,
-      });
-    }
-    page = res.pagination?.next ?? 0;
+  for (const a of await accessibleApps<RawApp>(pk, { only_with_launch_url: "true" })) {
+    const url = a.launch_url || a.meta_launch_url;
+    if (!url || !/^https?:\/\//.test(url)) continue;
+    out.push({
+      id: a.slug,
+      pk: String(a.pk),
+      mode: a.policy_engine_mode === "all" ? "all" : "any",
+      slug: a.slug,
+      name: a.name,
+      url,
+      description: a.meta_description ?? "",
+      publisher: a.meta_publisher ?? "",
+      icon: iconUrl(a.meta_icon_url ?? a.meta_icon),
+      group: a.group ?? "",
+      newTab: !!a.open_in_new_tab,
+    });
   }
   apps.set(pk, { apps: out, until: Date.now() + CACHE_MS });
   return out;
