@@ -37,13 +37,17 @@ api.get("/server", (c) =>
   }),
 );
 
-/** Whether a newer release is out. `?refresh=1` skips the cache (the "Check for updates" button). */
-api.get("/updates", async (c) => {
-  if (!UPDATE_CHECK) return c.json({ current: APP_VERSION, latest: null, available: false, releasesUrl: RELEASES_URL, checkedAt: null, disabled: true });
-  const force = c.req.query("refresh") === "1";
-  if (force) rateLimit(c, "updates", 10, 60 * 60_000);
-  return c.json(await updateStatus(force));
-});
+/**
+ * Whether a newer release is out. `?refresh=1` skips the cache (the "Check for updates" button).
+ * /app/updates is where the shared About page (@paulbayfield/ui) asks; /updates is kept for open pages.
+ */
+for (const path of ["/app/updates", "/updates"])
+  api.get(path, async (c) => {
+    if (!UPDATE_CHECK) return c.json({ current: APP_VERSION, latest: null, available: false, releasesUrl: RELEASES_URL, checkedAt: null, disabled: true });
+    const force = c.req.query("refresh") === "1";
+    if (force) rateLimit(c, "updates", 10, 60 * 60_000);
+    return c.json(await updateStatus(force));
+  });
 
 /**
  * A new password, set in Authentik. Everything else on the profile is the admins' to change.
