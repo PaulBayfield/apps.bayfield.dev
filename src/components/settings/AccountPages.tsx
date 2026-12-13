@@ -1,19 +1,17 @@
 // The Authentik account: everything shown; the user changes only their password and their
 // two-factor authenticators (the rest is the admins').
 
+import { useShell, invalidate, useApi, Avatar, Dialog, useToast, Eye, EyeOff, Fingerprint, Key, Lock, Plus, Shield, ShieldCheck, Smartphone } from "@paulbayfield/ui";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, type MfaDevice, type MfaStatus } from "../../lib/api";
-import { useApp, type SettingsPage } from "../../lib/app";
-import { invalidate, useApi } from "../../lib/hooks";
+import { useApp } from "../../lib/app";
 import { useSettings } from "../../lib/settings";
-import { Avatar, Dialog, useToast } from "../common";
-import { Eye, EyeOff, Fingerprint, Key, Lock, Plus, Shield, ShieldCheck, Smartphone } from "../icons";
-import { PageHeader, Row } from "./common";
-import { SessionDuration } from "./SessionDuration";
+import { PageHeader, Row, SessionDuration } from "@paulbayfield/ui";
 
 // --- Account ---
 
-export function AccountPage({ go }: { go: (page: SettingsPage) => void }) {
+export function AccountPage() {
+  const { openSettings: go } = useShell();
   const { t, f } = useSettings();
   const { me } = useApp();
   const mfa = useApi<MfaStatus>(me ? "/account/mfa" : null).data;
@@ -55,7 +53,7 @@ export function AccountPage({ go }: { go: (page: SettingsPage) => void }) {
           <span className="muted small">{date(me.dateJoined)}</span>
         </Row>
         <Row label={t("lastSignIn")}>
-          <span className="muted small">{me.lastLogin ? f.relative(me.lastLogin, t) : t("never")}</span>
+          <span className="muted small">{me.lastLogin ? f.relative(me.lastLogin) : t("never")}</span>
         </Row>
         <Row label={t("password")} hint={me.passwordChangeDate ? `${t("passwordChanged")} ${date(me.passwordChangeDate)}` : undefined}>
           <button className="text-button" onClick={() => go("password")}>
@@ -331,7 +329,7 @@ function DeviceGroup({
                 <span className="small muted">
                   {d.created ? t("addedOn", { date: f.mediumDate(d.created) }) : d.typeName}
                   {" · "}
-                  {d.lastUsed ? t("lastUsed", { when: f.relative(d.lastUsed, t) }) : t("neverUsed")}
+                  {d.lastUsed ? t("lastUsed", { when: f.relative(d.lastUsed) }) : t("neverUsed")}
                 </span>
               </div>
               {onRemove && (

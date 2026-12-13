@@ -1,15 +1,12 @@
 // The admin pages (Authentik superusers only): an overview of accounts and usage, every user, and
 // the event log. All read from Authentik through the server; changes are made in Authentik itself.
 
+import { ToolbarExtras, useApi, useToast, ChevronDown, ChevronUp, Refresh, Search, X } from "@paulbayfield/ui";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { AdminEvents, AdminOverview, AdminUserRow, AdminUsers, DayPoint, MfaSummary } from "../../lib/api";
 import { useApp } from "../../lib/app";
-import { useApi } from "../../lib/hooks";
 import { useSettings } from "../../lib/settings";
 import type { StringKey } from "../../lib/i18n";
-import { useToast } from "../common";
-import { ChevronDown, ChevronUp, Refresh, Search, X } from "../icons";
-import { Toolbar } from "../Toolbar";
 import { AppIcon } from "../AppIcon";
 import { BarList, DayBars, EventRow, PeriodPicker, UserCell, Warnings, countryName, flag, refreshAdmin, usePeriod } from "./shared";
 import { AccessView } from "./AccessPage";
@@ -44,7 +41,7 @@ export function AdminPage() {
 
   return (
     <>
-      <Toolbar title={title} loading={refreshing}>
+      <ToolbarExtras title={title} loading={refreshing}>
         {filterable && (
           <div className="search-field hide-mobile">
             <Search size={14} />
@@ -73,11 +70,9 @@ export function AdminPage() {
         <button className="icon-button hide-mobile" title={t("refresh")} aria-label={t("refresh")} onClick={refresh} disabled={refreshing}>
           <Refresh />
         </button>
-      </Toolbar>
-      <div className="content">
-        <div className="page admin-page" key={nonce}>
-          {tab === "overview" ? <Overview /> : tab === "users" ? <UsersTable /> : tab === "access" ? <AccessView /> : <Activity />}
-        </div>
+      </ToolbarExtras>
+      <div className="page admin-page" key={nonce}>
+        {tab === "overview" ? <Overview /> : tab === "users" ? <UsersTable /> : tab === "access" ? <AccessView /> : <Activity />}
       </div>
     </>
   );
@@ -159,7 +154,7 @@ function Overview() {
             <BarList
               rows={data.topUsers.map((x) => ({
                 key: String(x.pk),
-                label: <UserCell name={x.name} username={x.username} avatar={x.avatar} sub={x.lastSeen ? f.relative(x.lastSeen, t) : undefined} />,
+                label: <UserCell name={x.name} username={x.username} avatar={x.avatar} sub={x.lastSeen ? f.relative(x.lastSeen) : undefined} />,
                 meta: `${f.number(x.logins)} · ${f.number(x.appOpens)}`,
                 value: x.logins + x.appOpens,
                 onClick: () => selectUser(x.pk),
@@ -181,7 +176,7 @@ function Overview() {
           </div>
         </Card>
         {!noEvents && (
-          <Card title={t("security")}>
+          <Card title={t("failedSignIns")}>
             <div className="subhead">{t("byUsername")}</div>
             <BarList
               rows={data.failed.byUsername.map((x) => ({
@@ -208,7 +203,7 @@ function Overview() {
           </Card>
         )}
       </div>
-      <p className="small faint">{t("updatedAt", { when: f.relative(data.generatedAt, t) })}</p>
+      <p className="small faint">{t("updatedAt", { time: f.relative(data.generatedAt) })}</p>
     </>
   );
 }
@@ -360,7 +355,7 @@ function UsersTable() {
                   </button>
                 </td>
                 <td className="nowrap" title={u.lastSeen ? new Date(u.lastSeen).toLocaleString(f.locale) : undefined}>
-                  {u.lastSeen ? f.relative(u.lastSeen, t) : <span className="faint">{t("never")}</span>}
+                  {u.lastSeen ? f.relative(u.lastSeen) : <span className="faint">{t("never")}</span>}
                 </td>
                 <td className="num">{u.logins ? f.number(u.logins) : <span className="faint">0</span>}</td>
                 <td className="num">{u.appOpens ? f.number(u.appOpens) : <span className="faint">0</span>}</td>

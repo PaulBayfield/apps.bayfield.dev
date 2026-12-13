@@ -1,13 +1,11 @@
 // Pieces shared by the admin pages and panel: the period, data loading, the day chart, small lists.
 
+import { invalidate, Avatar, ExternalLink, Info, Key, X } from "@paulbayfield/ui";
 import { useMemo, useState, type ReactNode } from "react";
 import { api, type AccessWarning, type AdminWarning, type DayPoint, type UsageEvent } from "../../lib/api";
 import { useApp } from "../../lib/app";
-import { invalidate } from "../../lib/hooks";
 import { useSettings } from "../../lib/settings";
 import type { StringKey } from "../../lib/i18n";
-import { Avatar } from "../common";
-import { ExternalLink, Info, Key, X } from "../icons";
 
 export const PERIODS = [7, 30, 90] as const;
 
@@ -198,7 +196,7 @@ export function EventRow({ e, showUser = true }: { e: UsageEvent; showUser?: boo
         {meta && <span className="event-meta">{meta}</span>}
       </span>
       <time className="event-when" dateTime={e.at} title={new Date(e.at).toLocaleString(f.locale)}>
-        {f.relative(e.at, t)}
+        {f.relative(e.at)}
       </time>
     </div>
   );

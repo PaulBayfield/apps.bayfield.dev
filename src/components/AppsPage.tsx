@@ -1,14 +1,13 @@
 // The main view: every app the visitor can open, as cards grouped by category (or one category,
 // or the recently opened ones). Filtered by the toolbar field and the panel's access filter.
 
+import { ToolbarExtras, Clock, Info, Lock, Refresh, Search, Star, X } from "@paulbayfield/ui";
 import { useMemo, useRef, type ReactNode } from "react";
 import { hostOf, type App } from "../lib/api";
 import { byCategory, useApp } from "../lib/app";
 import { recordOpened, useFavorites, useRecent } from "../lib/local";
 import { useSettings } from "../lib/settings";
 import { AppIcon } from "./AppIcon";
-import { Clock, Info, Lock, Refresh, Search, Star, X } from "./icons";
-import { Toolbar } from "./Toolbar";
 
 /** Matches the name, address, description, category or publisher. */
 export function matches(app: App, q: string): boolean {
@@ -51,7 +50,7 @@ export function AppsPage({ favorites }: { favorites: App[] }) {
 
   return (
     <>
-      <Toolbar title={title} loading={appsLoading && !!apps}>
+      <ToolbarExtras title={title} loading={appsLoading && !!apps}>
         <div className="search-field hide-mobile">
           <Search size={14} />
           <input
@@ -79,33 +78,31 @@ export function AppsPage({ favorites }: { favorites: App[] }) {
             <Refresh />
           </button>
         )}
-      </Toolbar>
-      <div className="content">
-        <div className="page">
-          {!me && route.name === "home" && <SignInPrompt />}
-          {appsError && !apps && <p className="error-text">{t("appsError", { error: appsError })}</p>}
-          {!apps ? (
-            <AppGridSkeleton />
-          ) : route.name === "recent" ? (
-            <RecentList apps={visible} entries={recent.entries} onClear={recent.clear} />
-          ) : visible.length === 0 ? (
-            <Empty title={q ? t("noMatches", { q }) : t("noApps")} hint={q ? undefined : t("noAppsHint")} />
-          ) : route.name === "category" ? (
-            <AppGrid apps={visible} />
-          ) : (
-            <>
-              {!filtering && favorites.length > 0 && <AppSection title={t("favorites")} apps={favorites} />}
-              {byCategory(visible).map(([category, list]) => (
-                <AppSection
-                  key={category}
-                  title={category || t("other")}
-                  apps={list}
-                  onTitle={category && !filtering ? () => navigate({ name: "category", category }) : undefined}
-                />
-              ))}
-            </>
-          )}
-        </div>
+      </ToolbarExtras>
+      <div className="page">
+        {!me && route.name === "home" && <SignInPrompt />}
+        {appsError && !apps && <p className="error-text">{t("appsError", { error: appsError })}</p>}
+        {!apps ? (
+          <AppGridSkeleton />
+        ) : route.name === "recent" ? (
+          <RecentList apps={visible} entries={recent.entries} onClear={recent.clear} />
+        ) : visible.length === 0 ? (
+          <Empty title={q ? t("noMatches", { q }) : t("noApps")} hint={q ? undefined : t("noAppsHint")} />
+        ) : route.name === "category" ? (
+          <AppGrid apps={visible} />
+        ) : (
+          <>
+            {!filtering && favorites.length > 0 && <AppSection title={t("favorites")} apps={favorites} />}
+            {byCategory(visible).map(([category, list]) => (
+              <AppSection
+                key={category}
+                title={category || t("other")}
+                apps={list}
+                onTitle={category && !filtering ? () => navigate({ name: "category", category }) : undefined}
+              />
+            ))}
+          </>
+        )}
       </div>
     </>
   );
@@ -221,7 +218,7 @@ function RecentList({ apps, entries, onClear }: { apps: App[]; entries: { id: st
       </h2>
       <div className="app-grid">
         {shown.map(({ e, app }) => (
-          <AppCard key={app.id} app={app} meta={t("openedAt", { when: f.relative(e.at, t) })} />
+          <AppCard key={app.id} app={app} meta={t("openedAt", { when: f.relative(e.at) })} />
         ))}
       </div>
     </section>

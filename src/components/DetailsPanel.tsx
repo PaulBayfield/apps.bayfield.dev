@@ -2,20 +2,19 @@
 // app's details, or, with none selected, the access and category filters. Toggled with "."
 // or the button at the end of the toolbar.
 
+import { useShell, useApi, CopyButton, Check, ChevronLeft, ExternalLink, Globe, Lock, Shield, Star, UserIcon, Users, X } from "@paulbayfield/ui";
 import { useMemo, type ReactNode } from "react";
 import { hostOf, type App, type AppAccess } from "../lib/api";
 import { byCategory, useApp } from "../lib/app";
-import { useApi } from "../lib/hooks";
 import { recordOpened, useFavorites, useRecent } from "../lib/local";
 import { useSettings } from "../lib/settings";
 import type { StringKey } from "../lib/i18n";
 import { AppIcon } from "./AppIcon";
-import { CopyButton } from "./common";
-import { Check, ChevronLeft, ExternalLink, Globe, Lock, Shield, Star, UserIcon, Users, X } from "./icons";
 
 export function DetailsPanel() {
   const { t } = useSettings();
-  const { apps, query, select, togglePanel } = useApp();
+  const { apps, query, select } = useApp();
+  const { togglePanel } = useShell();
   const app = query.app ? apps?.find((a) => a.id === query.app) : undefined;
 
   return (
@@ -84,7 +83,7 @@ function AppDetails({ app }: { app: App }) {
         </DetailRow>
         {app.category && <DetailRow label={t("category")}>{app.category}</DetailRow>}
         {app.publisher && <DetailRow label={t("publisher")}>{app.publisher}</DetailRow>}
-        {opened && <DetailRow label={t("recent")}>{f.relative(opened.at, t)}</DetailRow>}
+        {opened && <DetailRow label={t("recent")}>{f.relative(opened.at)}</DetailRow>}
       </section>
       {app.access === "private" && <AccessSection app={app} />}
     </>

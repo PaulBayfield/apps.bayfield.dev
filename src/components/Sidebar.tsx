@@ -1,36 +1,23 @@
-import { useMemo, useRef, type CSSProperties } from "react";
+import { BarChart, Clock, Folder, Gear, LayoutGrid, ShieldCheck, Table, Users } from "@paulbayfield/ui";
+import { useMemo } from "react";
+import { useShell } from "@paulbayfield/ui";
 import type { App } from "../lib/api";
 import { byCategory, useApp } from "../lib/app";
 import { recordOpened, useRecent } from "../lib/local";
 import { useSettings } from "../lib/settings";
 import { AppIcon } from "./AppIcon";
-import { BarChart, Clock, Folder, Gear, LayoutGrid, PanelLeft, Search, ShieldCheck, Table, Users } from "./icons";
 
-const MIN_W = 200;
-const MAX_W = 480;
-const DEFAULT_W = 248;
-
-/** Same layout as Calendar's, Notes' and DevTime's sidebars: toggle and search on top, then the pages. */
-export function Sidebar({ favorites }: { favorites: App[] }) {
-  const { t, settings } = useSettings();
-  const { route, navigate, apps, toggleSidebar, openSearch, openSettings, targetOf, me } = useApp();
+/** Apps' rows in the shared sidebar: the pages, favorites, categories, then Settings at the bottom (as in Notes). */
+export function AppsSidebar({ favorites }: { favorites: App[] }) {
+  const { t } = useSettings();
+  const { route, navigate, apps, targetOf, me } = useApp();
+  const { openSettings } = useShell();
   const recent = useRecent();
   const categories = useMemo(() => byCategory(apps ?? []).filter(([c]) => c), [apps]);
   const recentCount = recent.entries.filter((e) => apps?.some((a) => a.id === e.id)).length;
 
   return (
-    <aside className="sidebar" style={{ "--sidebar-w": `${settings.sidebarWidth}px` } as CSSProperties}>
-      <ResizeHandle />
-      <div className="sidebar-top">
-        <button className="icon-button" title={`${t("toggleSidebar")} (Ctrl+B)`} aria-label={t("toggleSidebar")} onClick={toggleSidebar}>
-          <PanelLeft />
-        </button>
-        <div className="toolbar-spacer" />
-        <button className="icon-button" title={`${t("search")} (Ctrl+K)`} aria-label={t("search")} onClick={openSearch}>
-          <Search />
-        </button>
-      </div>
-
+    <>
       <nav className="sidebar-nav">
         <button className={`sidebar-row${route.name === "home" ? " active" : ""}`} onClick={() => navigate({ name: "home" })}>
           <LayoutGrid />
@@ -106,7 +93,7 @@ export function Sidebar({ favorites }: { favorites: App[] }) {
 
       {/* As in Notes. */}
       <nav className="sidebar-footer">
-        <button className="sidebar-row" onClick={() => openSettings(me ? "account" : "preferences")}>
+        <button className="sidebar-row" onClick={() => openSettings()}>
           <Gear size={15} />
           <span className="row-label">{t("settings")}</span>
           <span className="keys">
@@ -115,40 +102,6 @@ export function Sidebar({ favorites }: { favorites: App[] }) {
           </span>
         </button>
       </nav>
-    </aside>
-  );
-}
-
-/** Drag the right edge to resize; double-click to reset. */
-function ResizeHandle() {
-  const { update } = useSettings();
-  const drag = useRef<{ x: number; w: number; aside: HTMLElement } | null>(null);
-  const clamp = (w: number) => Math.round(Math.min(MAX_W, Math.max(MIN_W, w)));
-  return (
-    <div
-      className="sidebar-resize"
-      role="separator"
-      aria-orientation="vertical"
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        const aside = e.currentTarget.parentElement!;
-        drag.current = { x: e.clientX, w: aside.getBoundingClientRect().width, aside };
-        e.currentTarget.setPointerCapture(e.pointerId);
-        document.documentElement.classList.add("resizing-sidebar");
-        e.preventDefault();
-      }}
-      onPointerMove={(e) => {
-        const d = drag.current;
-        if (d) d.aside.style.setProperty("--sidebar-w", `${clamp(d.w + e.clientX - d.x)}px`);
-      }}
-      onPointerUp={(e) => {
-        const d = drag.current;
-        if (!d) return;
-        drag.current = null;
-        document.documentElement.classList.remove("resizing-sidebar");
-        update({ sidebarWidth: clamp(d.w + e.clientX - d.x) });
-      }}
-      onDoubleClick={() => update({ sidebarWidth: DEFAULT_W })}
-    />
+    </>
   );
 }

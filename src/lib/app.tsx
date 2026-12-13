@@ -4,8 +4,6 @@ import { createContext, useContext } from "react";
 import type { App, AuthConfig, Me, ServerInfo } from "./api";
 import type { Route } from "./router";
 
-export type SettingsPage = "account" | "password" | "security" | "preferences" | "shortcuts" | "about";
-
 export interface AppContextValue {
   /** null: signed out (public apps only). */
   me: Me | null;
@@ -29,14 +27,8 @@ export interface AppContextValue {
   select: (id: string | undefined) => void;
   /** Admin pages: shows a user (by Authentik pk) in the details panel. */
   selectUser: (pk: number | undefined) => void;
-  openSettings: (page?: SettingsPage) => void;
   signIn: () => void;
   signOut: () => void;
-  sidebarVisible: boolean;
-  toggleSidebar: () => void;
-  panelVisible: boolean;
-  togglePanel: () => void;
-  openSearch: () => void;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);

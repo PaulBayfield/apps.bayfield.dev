@@ -1,3 +1,6 @@
+import type { Translate as SharedTranslate, UiStringKey } from "@paulbayfield/ui";
+import type { useSettings } from "./settings";
+
 // UI strings (English / French) and date formats.
 
 const en = {
@@ -9,28 +12,13 @@ const en = {
   recent: "Recently opened",
   categories: "Categories",
   other: "Other",
-  settings: "Settings",
-  search: "Search",
-  toggleSidebar: "Toggle sidebar",
   togglePanel: "Toggle details panel",
   filterApps: "Filter apps",
-  pages: "Pages",
   apps: "Apps",
   searchPlaceholder: "Search apps, categories, settings…",
-  noResults: "No results",
-  loading: "Loading",
-  close: "Close",
   // Sign-in
-  signIn: "Sign in",
-  signInWith: "Sign in with {name}",
-  sessionDuration: "Stay signed in on this device",
-  sessionDurationHint: "How long without activity before signing in again, up to {days} days after signing in. Pick a short duration on a shared computer.",
-  sessionDay: "{count} day",
-  sessionDays: "{count} days",
   signOutEverywhere: "Sign out everywhere",
   signOutEverywhereHint: "Ends their sessions here. While they stay signed in to {name}, they can come straight back.",
-  signOut: "Sign out",
-  devSignIn: "Development sign-in",
   signInPrompt: "Sign in to see the private apps your account can open.",
   signedInAs: "Signed in as {name}",
   // Apps
@@ -60,8 +48,6 @@ const en = {
   addFavorite: "Add to favorites",
   removeFavorite: "Remove from favorites",
   copyLink: "Copy link",
-  copied: "Copied",
-  copy: "Copy",
   linkCopied: "Link copied",
   openedAt: "Opened {when}",
   noApps: "No apps yet",
@@ -72,7 +58,6 @@ const en = {
   noRecent: "Nothing opened yet",
   noRecentHint: "The apps you open from here show up in this list.",
   clearRecent: "Clear",
-  refresh: "Refresh",
   appsError: "Couldn't load the apps: {error}",
   selectAppHint: "Select an app's details button to see more about it here.",
   showDetails: "Show details",
@@ -82,9 +67,6 @@ const en = {
   account: "Account",
   accountHint: "Your Authentik account. Only an administrator can change these details.",
   managedByAdmin: "Managed by an administrator",
-  username: "Username",
-  nameLabel: "Name",
-  emailLabel: "Email",
   groups: "Groups",
   noGroups: "No groups",
   memberSince: "Member since",
@@ -136,26 +118,6 @@ const en = {
   removeLastDevice: "It's your last one: this turns two-factor authentication off.",
   deviceRemoved: "Authenticator removed",
   reauthRemoveHint: "For your security, sign in again at {name} before removing an authenticator.",
-  preferences: "Preferences",
-  preferencesHint: "Saved on this device.",
-  appearance: "Appearance",
-  themeSystem: "System",
-  themeLight: "Light",
-  themeDark: "Dark",
-  themeRosepine: "Rosé Pine",
-  themeRosepineDawn: "Rosé Pine Dawn",
-  manageThemes: "Create and edit themes",
-  manageThemesHint: "Your own themes are made on prefs.bayfield.dev and show up in every app.",
-  languageLabel: "Language",
-  prefsTitle: "Shared with my other apps",
-  prefsLabel: "Theme and language",
-  prefsHint: "Follow what you choose in any bayfield.dev app, here and on your other devices.",
-  prefsConnected: "Synced with prefs.bayfield.dev as {email}.",
-  prefsApprove: "Approve it in the browser that just opened, then come back here.",
-  prefsOffline: "prefs.bayfield.dev can't be reached right now: changes will be sent later.",
-  prefsConnect: "Connect",
-  prefsDisconnect: "Disconnect",
-  automatic: "Automatic",
   openApps: "Open apps",
   openAppsHint: "Middle-click or Ctrl+click always opens a new tab.",
   openAsSet: "As each app is set up",
@@ -163,36 +125,8 @@ const en = {
   openSameTab: "In this tab",
   showDescriptions: "Show descriptions",
   showDescriptionsHint: "Under each app's name on the cards.",
-  shortcuts: "Shortcuts",
-  scSearch: "Search",
   scFavorites: "Open favorite 1–9",
-  scSidebar: "Toggle sidebar",
   scPanel: "Toggle details panel",
-  scClose: "Close / cancel",
-  about: "About",
-  version: "Version {version}",
-  sourceCode: "Source code",
-  updates: "Updates",
-  checkingUpdates: "Checking for updates…",
-  upToDate: "You have the latest version.",
-  updateCheckFailed: "Couldn't check for updates.",
-  updateCheckOff: "Update checks are off on this server (UPDATE_CHECK).",
-  noReleases: "No releases published yet.",
-  checkForUpdates: "Check for updates",
-  updateAvailable: "Apps {version} is available.",
-  updateHowTo: "Pull the latest image and restart to update.",
-  updateShort: "Update available",
-  lastChecked: "checked {when}",
-  whatsNew: "What's new",
-  allVersions: "All versions",
-  releaseNotes: "Releases",
-  save: "Save",
-  saved: "Saved",
-  cancel: "Cancel",
-  justNow: "just now",
-  minutesAgo: "{n} min ago",
-  hoursAgo: "{n} h ago",
-  daysAgo: "{n} days ago",
   // Admin pages (superusers)
   administration: "Administration",
   adminOverview: "Overview",
@@ -201,7 +135,6 @@ const en = {
   period: "Period",
   lastNDays: "Last {n} days",
   nDaysShort: "{n}d",
-  updatedAt: "Updated {when}",
   kpiAccounts: "Accounts",
   kpiAccountsHint: "{active} active · {inactive} deactivated",
   kpiActive: "Active users",
@@ -223,7 +156,7 @@ const en = {
   appUsage: "App usage",
   appUsageHint: "Apps opened through {name}.",
   topUsers: "Most active",
-  security: "Failed sign-ins",
+  failedSignIns: "Failed sign-ins",
   byUsername: "By username",
   byAddress: "By address",
   noSuchAccount: "no such account",
@@ -312,27 +245,12 @@ const fr: Record<StringKey, string> = {
   recent: "Ouvertes récemment",
   categories: "Catégories",
   other: "Autres",
-  settings: "Paramètres",
-  search: "Rechercher",
-  toggleSidebar: "Afficher / masquer la barre latérale",
   togglePanel: "Afficher / masquer le panneau de détails",
   filterApps: "Filtrer les apps",
-  pages: "Pages",
   apps: "Apps",
   searchPlaceholder: "Rechercher des apps, catégories, paramètres…",
-  noResults: "Aucun résultat",
-  loading: "Chargement",
-  close: "Fermer",
-  signIn: "Se connecter",
-  signInWith: "Se connecter avec {name}",
-  sessionDuration: "Rester connecté sur cet appareil",
-  sessionDurationHint: "Durée sans activité avant de devoir se reconnecter, dans la limite de {days} jours après la connexion. Choisissez une durée courte sur un ordinateur partagé.",
-  sessionDay: "{count} jour",
-  sessionDays: "{count} jours",
   signOutEverywhere: "Déconnecter partout",
   signOutEverywhereHint: "Met fin à leurs sessions ici. Tant que la personne reste connectée à {name}, elle peut revenir aussitôt.",
-  signOut: "Se déconnecter",
-  devSignIn: "Connexion de développement",
   signInPrompt: "Connectez-vous pour voir les apps privées auxquelles votre compte a accès.",
   signedInAs: "Connecté en tant que {name}",
   open: "Ouvrir",
@@ -361,8 +279,6 @@ const fr: Record<StringKey, string> = {
   addFavorite: "Ajouter aux favoris",
   removeFavorite: "Retirer des favoris",
   copyLink: "Copier le lien",
-  copied: "Copié",
-  copy: "Copier",
   linkCopied: "Lien copié",
   openedAt: "Ouverte {when}",
   noApps: "Aucune app pour l'instant",
@@ -373,7 +289,6 @@ const fr: Record<StringKey, string> = {
   noRecent: "Rien d'ouvert pour l'instant",
   noRecentHint: "Les apps que vous ouvrez d'ici apparaissent dans cette liste.",
   clearRecent: "Effacer",
-  refresh: "Actualiser",
   appsError: "Impossible de charger les apps : {error}",
   selectAppHint: "Utilisez le bouton de détails d'une app pour en savoir plus ici.",
   showDetails: "Afficher les détails",
@@ -382,9 +297,6 @@ const fr: Record<StringKey, string> = {
   account: "Compte",
   accountHint: "Votre compte Authentik. Seul un administrateur peut modifier ces informations.",
   managedByAdmin: "Géré par un administrateur",
-  username: "Nom d'utilisateur",
-  nameLabel: "Nom",
-  emailLabel: "E-mail",
   groups: "Groupes",
   noGroups: "Aucun groupe",
   memberSince: "Membre depuis",
@@ -436,26 +348,6 @@ const fr: Record<StringKey, string> = {
   removeLastDevice: "C'est le dernier : l'authentification à deux facteurs sera désactivée.",
   deviceRemoved: "Authentificateur supprimé",
   reauthRemoveHint: "Par sécurité, reconnectez-vous sur {name} avant de supprimer un authentificateur.",
-  preferences: "Préférences",
-  preferencesHint: "Enregistrées sur cet appareil.",
-  appearance: "Apparence",
-  themeSystem: "Système",
-  themeLight: "Clair",
-  themeDark: "Sombre",
-  themeRosepine: "Rosé Pine",
-  themeRosepineDawn: "Rosé Pine Dawn",
-  manageThemes: "Créer et modifier des thèmes",
-  manageThemesHint: "Vos propres thèmes se créent sur prefs.bayfield.dev et apparaissent dans toutes les applications.",
-  languageLabel: "Langue",
-  prefsTitle: "Partagé avec mes autres applications",
-  prefsLabel: "Thème et langue",
-  prefsHint: "Suivre ce que vous choisissez dans n'importe quelle application bayfield.dev, ici et sur vos autres appareils.",
-  prefsConnected: "Synchronisé avec prefs.bayfield.dev en tant que {email}.",
-  prefsApprove: "Validez dans le navigateur qui vient de s'ouvrir, puis revenez ici.",
-  prefsOffline: "prefs.bayfield.dev est injoignable pour l'instant : les changements seront envoyés plus tard.",
-  prefsConnect: "Connecter",
-  prefsDisconnect: "Déconnecter",
-  automatic: "Automatique",
   openApps: "Ouvrir les apps",
   openAppsHint: "Le clic du milieu ou Ctrl+clic ouvre toujours un nouvel onglet.",
   openAsSet: "Selon le réglage de chaque app",
@@ -463,36 +355,8 @@ const fr: Record<StringKey, string> = {
   openSameTab: "Dans cet onglet",
   showDescriptions: "Afficher les descriptions",
   showDescriptionsHint: "Sous le nom de chaque app, sur les cartes.",
-  shortcuts: "Raccourcis",
-  scSearch: "Rechercher",
   scFavorites: "Ouvrir le favori 1 à 9",
-  scSidebar: "Afficher / masquer la barre latérale",
   scPanel: "Afficher / masquer le panneau de détails",
-  scClose: "Fermer / annuler",
-  about: "À propos",
-  version: "Version {version}",
-  sourceCode: "Code source",
-  updates: "Mises à jour",
-  checkingUpdates: "Recherche de mises à jour…",
-  upToDate: "Vous avez la dernière version.",
-  updateCheckFailed: "Impossible de vérifier les mises à jour.",
-  updateCheckOff: "La vérification des mises à jour est désactivée sur ce serveur (UPDATE_CHECK).",
-  noReleases: "Aucune version publiée pour l'instant.",
-  checkForUpdates: "Rechercher des mises à jour",
-  updateAvailable: "Apps {version} est disponible.",
-  updateHowTo: "Récupérez la dernière image et redémarrez pour mettre à jour.",
-  updateShort: "Mise à jour disponible",
-  lastChecked: "vérifié {when}",
-  whatsNew: "Nouveautés",
-  allVersions: "Toutes les versions",
-  releaseNotes: "Versions",
-  save: "Enregistrer",
-  saved: "Enregistré",
-  cancel: "Annuler",
-  justNow: "à l'instant",
-  minutesAgo: "il y a {n} min",
-  hoursAgo: "il y a {n} h",
-  daysAgo: "il y a {n} jours",
   administration: "Administration",
   adminOverview: "Vue d'ensemble",
   adminUsers: "Utilisateurs",
@@ -500,7 +364,6 @@ const fr: Record<StringKey, string> = {
   period: "Période",
   lastNDays: "{n} derniers jours",
   nDaysShort: "{n} j",
-  updatedAt: "Mis à jour {when}",
   kpiAccounts: "Comptes",
   kpiAccountsHint: "{active} actifs · {inactive} désactivés",
   kpiActive: "Utilisateurs actifs",
@@ -522,7 +385,7 @@ const fr: Record<StringKey, string> = {
   appUsage: "Utilisation des apps",
   appUsageHint: "Apps ouvertes via {name}.",
   topUsers: "Les plus actifs",
-  security: "Connexions échouées",
+  failedSignIns: "Connexions échouées",
   byUsername: "Par identifiant",
   byAddress: "Par adresse",
   noSuchAccount: "compte inexistant",
@@ -600,41 +463,10 @@ const fr: Record<StringKey, string> = {
   warnRules: "Les règles d'accès n'ont pas pu être lues : donnez au compte de service « view group » et « view policy binding ».",
 };
 
-export type Lang = "en" | "fr";
-export type Translate = (key: StringKey, vars?: Record<string, string | number>) => string;
+export type { Lang } from "@paulbayfield/ui";
+/** A string of Apps' or a shared one. */
+export type AnyKey = StringKey | UiStringKey;
+export type Translate = SharedTranslate<AnyKey>;
+export type Formats = ReturnType<typeof useSettings>["f"];
 
-export function resolveLang(setting: "auto" | Lang): Lang {
-  if (setting !== "auto") return setting;
-  return navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
-}
-
-export function makeT(lang: Lang): Translate {
-  const strings = lang === "fr" ? fr : en;
-  return (key, vars) => strings[key].replace(/\{(\w+)\}/g, (_, name: string) => String(vars?.[name] ?? `{${name}}`));
-}
-
-export type Formats = ReturnType<typeof makeFormats>;
-
-export function makeFormats(lang: Lang) {
-  const locale = lang === "fr" ? "fr-FR" : navigator.language.toLowerCase().startsWith("en") ? navigator.language : "en-GB";
-  const mediumDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" });
-  const longDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
-  const number = new Intl.NumberFormat(locale);
-
-  return {
-    locale,
-    number: (n: number) => number.format(n),
-    mediumDate: (t: string | Date) => mediumDate.format(new Date(t)),
-    longDate: (t: string | Date) => longDate.format(new Date(t)),
-    /** "5 min ago", "3 days ago". */
-    relative(t: string | Date | number, tr: Translate): string {
-      const diff = (Date.now() - new Date(t).getTime()) / 1000;
-      if (diff < 60) return tr("justNow");
-      if (diff < 3600) return tr("minutesAgo", { n: Math.floor(diff / 60) });
-      if (diff < 86400) return tr("hoursAgo", { n: Math.floor(diff / 3600) });
-      if (diff < 30 * 86400) return tr("daysAgo", { n: Math.floor(diff / 86400) });
-      return mediumDate.format(new Date(t));
-    },
-    count: (n: number, tr: Translate) => (n === 1 ? tr("oneApp") : tr("nApps", { n: number.format(n) })),
-  };
-}
+export const strings = { en, fr };

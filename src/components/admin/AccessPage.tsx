@@ -2,15 +2,13 @@
 // cards per app or as a people × apps table. The side panel shows one app's rules and everyone it
 // lets in, with what lets each of them in.
 
+import { useApi, Avatar, Check, ExternalLink, Globe, Shield, UserIcon, Users } from "@paulbayfield/ui";
 import { useMemo, type ReactNode } from "react";
 import type { AccessApp, AccessGrant, AccessUser, AdminAccess } from "../../lib/api";
 import { useApp } from "../../lib/app";
-import { useApi } from "../../lib/hooks";
 import { useSettings } from "../../lib/settings";
 import type { Translate } from "../../lib/i18n";
 import { AppIcon } from "../AppIcon";
-import { Avatar } from "../common";
-import { Check, ExternalLink, Globe, Shield, UserIcon, Users } from "../icons";
 import { UserCell, Warnings } from "./shared";
 
 /** What lets `g` in: the bound groups, a binding naming them, else everyone or a policy. */
@@ -29,13 +27,10 @@ const hostOf = (url: string | null) => {
   }
 };
 
-/** Selects an app (?slug=) and shows it in the side panel. */
+/** Selects an app (?slug=): the side panel shows it. */
 function useSelectApp() {
-  const { setQuery, panelVisible, togglePanel } = useApp();
-  return (slug: string | undefined) => {
-    setQuery({ slug, user: undefined }, true);
-    if (slug && !panelVisible) togglePanel();
-  };
+  const { setQuery } = useApp();
+  return (slug: string | undefined) => setQuery({ slug, user: undefined }, true);
 }
 
 /** The apps and people left by the filter: an app matching it keeps everyone, else only matching people. */

@@ -1,20 +1,19 @@
 // The side panel on the admin pages: the selected user's account, usage, authenticators, the apps
 // they can open, and their latest events.
 
+import { useShell, useApi, Avatar, CopyButton, useToast, ChevronLeft, ExternalLink, Fingerprint, Key, Smartphone, X } from "@paulbayfield/ui";
 import type { ReactNode } from "react";
 import { api, type AdminUserDetail, type MfaDevice } from "../../lib/api";
 import { useApp } from "../../lib/app";
-import { useApi } from "../../lib/hooks";
 import { useSettings } from "../../lib/settings";
 import { AppIcon } from "../AppIcon";
-import { Avatar, CopyButton, useToast } from "../common";
-import { ChevronLeft, ExternalLink, Fingerprint, Key, Smartphone, X } from "../icons";
 import { DayBars, EventRow, Warnings, usePeriod } from "./shared";
 import { AppAccessDetails } from "./AccessPage";
 
 export function AdminPanel() {
   const { t } = useSettings();
-  const { query, route, setQuery, togglePanel } = useApp();
+  const { query, route, setQuery } = useApp();
+  const { togglePanel } = useShell();
   const pk = query.user && /^\d+$/.test(query.user) ? Number(query.user) : null;
   const onAccess = route.name === "admin" && route.tab === "access";
   const slug = onAccess && query.slug ? query.slug : null;
@@ -133,7 +132,7 @@ function UserDetails({ pk }: { pk: number }) {
             <CopyButton text={u.username} />
           </span>
         </Row>
-        <Row label={t("colLastSeen")}>{u.lastSeen ? f.relative(u.lastSeen, t) : t("never")}</Row>
+        <Row label={t("colLastSeen")}>{u.lastSeen ? f.relative(u.lastSeen) : t("never")}</Row>
         <Row label={t("memberSince")}>{u.dateJoined ? f.mediumDate(u.dateJoined) : t("unknown")}</Row>
         <Row label={t("passwordChanged")}>{u.passwordChangeDate ? f.mediumDate(u.passwordChangeDate) : t("unknown")}</Row>
         <Row label={t("groups")}>{u.groups.length ? u.groups.join(", ") : <span className="faint">{t("noGroups")}</span>}</Row>
@@ -160,7 +159,7 @@ function UserDetails({ pk }: { pk: number }) {
                   <span className="access-label">{a.name}</span>
                   {!noEvents && (
                     <span className="small muted">
-                      {a.opens ? `${t("nTimes", { n: f.number(a.opens) })} · ${f.relative(a.lastOpened!, t)}` : t("notOpened")}
+                      {a.opens ? `${t("nTimes", { n: f.number(a.opens) })} · ${f.relative(a.lastOpened!)}` : t("notOpened")}
                     </span>
                   )}
                 </span>
@@ -200,7 +199,7 @@ function MiniKpi({ label, value }: { label: string; value: string }) {
 function DeviceRow({ d }: { d: MfaDevice }) {
   const { t, f } = useSettings();
   const icon = d.kind === "totp" ? <Smartphone size={14} /> : d.kind === "webauthn" ? <Fingerprint size={14} /> : <Key size={14} />;
-  const hint = [d.description ?? d.typeName, d.created && t("addedOn", { date: f.mediumDate(d.created) }), d.lastUsed ? t("lastUsed", { when: f.relative(d.lastUsed, t) }) : null]
+  const hint = [d.description ?? d.typeName, d.created && t("addedOn", { date: f.mediumDate(d.created) }), d.lastUsed ? t("lastUsed", { when: f.relative(d.lastUsed) }) : null]
     .filter(Boolean)
     .join(" · ");
   return (
